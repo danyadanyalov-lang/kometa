@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Комета KMT</title>
-<meta name="claude:search" content="Тапалка tap-to-earn для Telegram Mini App с собственной валютой Комета (KMT): тапаешь по большой светящейся монете, тратишь энергию, покупаешь майнинг-карточки с доходом в час, растёшь по уровням от Новичка до Легенды. Есть бусты, ежедневная награда, задания, профиль с данными Telegram-аккаунта и подробная статистика. Космический тёмный стиль, похоже на Hamster Kombat и Notcoin.">
+<meta name="claude:search" content="Тапалка tap-to-earn для Telegram Mini App с собственной валютой Комета (KMT): тапаешь по большой светящейся монете, тратишь энергию, покупаешь майнинг-карточки с доходом в час, растёшь по уровням от Новичка до Легенды. Есть казино на игровую валюту (слоты, краш-игра «Ракета», монетка), бусты, ежедневная награда, задания, профиль с данными Telegram-аккаунта и подробная статистика. Космический тёмный стиль, похоже на Hamster Kombat и Notcoin.">
 <script async src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 /* VOICE: азартная космическая тапалка, глянцевая и яркая. IDEA: обсерватория — монета-комета как светило в центре неба.
@@ -228,9 +228,88 @@ button:disabled{opacity:.45;cursor:default}
 </main>
 
 <style>
+.betbar{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px}
+.betrow{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center}
+.betrow button{background:var(--card2);border:1px solid var(--line);font-size:22px;min-height:48px}
+.betv{text-align:center}
+.betv span{display:block;font-size:12px;color:var(--dim)}
+.betv b{font-size:22px;color:var(--gold)}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.chips button{background:var(--card2);border:1px solid var(--line);font-size:13px;min-height:38px;border-radius:10px;padding:0}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:linear-gradient(#0a0d22,#151b3d);border:2px solid #3a2a00;box-shadow:inset 0 0 0 2px var(--gold),0 0 30px rgba(255,182,39,.15);border-radius:18px;padding:12px;margin-bottom:12px}
+.reel{aspect-ratio:1;border-radius:12px;background:radial-gradient(circle at 50% 40%,#232a5c,#0d1030);display:grid;place-items:center;overflow:hidden}
+.reel svg{width:70%;height:70%}
+.reel.spin svg{animation:blur .08s linear infinite}
+.reel.win{box-shadow:0 0 0 3px var(--gold),0 0 20px var(--gold)}
+@keyframes blur{0%{transform:translateY(-12%);opacity:.6}100%{transform:translateY(12%);opacity:.6}}
+.res{text-align:center;min-height:28px;font-weight:800;margin-bottom:10px}
+.res.w{color:var(--green)}.res.l{color:var(--dim)}
+details{margin-top:12px;font-size:13px;color:var(--soft)}
+summary{cursor:pointer;color:var(--dim);font-weight:700;min-height:32px}
+.pt{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 10px;align-items:center;margin-top:8px}
+.pt svg{width:24px;height:24px}
+.pt .n{text-align:right}
+.crash{position:relative;height:240px;border-radius:16px;background:radial-gradient(120% 100% at 0% 100%,#1b2350,#0a0d22);border:1px solid var(--line);overflow:hidden;margin-bottom:12px}
+.crash svg{position:absolute;inset:0;width:100%;height:100%}
+.cm{position:absolute;left:0;right:0;top:34%;text-align:center;font:800 clamp(40px,13vw,56px) Unbounded,sans-serif;text-shadow:0 0 24px rgba(62,230,255,.5);pointer-events:none}
+.cm.boom{color:var(--red);text-shadow:0 0 24px rgba(255,107,125,.6)}
+.cm.won{color:var(--green)}
+.cs{position:absolute;left:0;right:0;top:calc(34% + 64px);text-align:center;font-size:14px;color:var(--soft);pointer-events:none}
+.hist{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;min-height:30px}
+.hist span{flex:none;font:600 12px Unbounded,sans-serif;padding:5px 9px;border-radius:99px;background:var(--card2)}
+.hist .lo{color:var(--red)}.hist .hi{color:var(--green)}
+.cashb{background:linear-gradient(180deg,#7dffc4,var(--green));color:#00301a;width:100%;min-height:56px;font-size:17px}
+.coinw{display:grid;place-items:center;height:200px;perspective:800px;margin-bottom:8px}
+.c3{width:150px;height:150px;position:relative;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.c3 div{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;display:grid;place-items:center}
+.c3 .fa{background:radial-gradient(circle at 38% 32%,#fff1b8,#ffc23d 40%,#c77800)}
+.c3 .fb{background:radial-gradient(circle at 38% 32%,#d8fbff,#3ee6ff 40%,#0b6f8a);transform:rotateY(180deg)}
+.c3 svg{width:60%;height:60%}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.sides button{background:var(--card2);border:2px solid var(--line);font-size:14px}
+.sides button.on{border-color:var(--gold);color:var(--gold)}
+.cstat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cstat div{background:var(--card2);border-radius:12px;padding:10px}
+.cstat b{display:block;font:800 16px Unbounded,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cstat span{font-size:12px;color:var(--dim)}
+.pos{color:var(--green)}.neg{color:var(--red)}
+</style>
+<main class="wrap" id="tab-cas" hidden>
+  <div class="hd"><h2>Казино</h2><span>играем на KMT</span></div>
+  <div class="cats" id="gms"><button data-g="slot" class="on">Слоты</button><button data-g="crash">Ракета</button><button data-g="coin">Монетка</button></div>
+  <div class="betbar">
+    <div class="betrow"><button id="bMinus" aria-label="Уменьшить ставку">−</button><div class="betv"><span>Ставка · баланс <b class="n" id="cBal" style="font-size:12px;color:var(--soft)">0</b></span><b class="n" id="betV">100</b></div><button id="bPlus" aria-label="Увеличить ставку">+</button></div>
+    <div class="chips"><button data-bet="100">100</button><button data-bet="1000">1K</button><button data-bet="half">½</button><button data-bet="x2">×2</button><button data-bet="max">Макс</button></div>
+  </div>
+
+  <div class="box" id="g-slot">
+    <div class="reels"><div class="reel" id="r0"></div><div class="reel" id="r1"></div><div class="reel" id="r2"></div></div>
+    <div class="res" id="sRes">Собери три одинаковых</div>
+    <button class="gold" id="bSpin" style="min-height:56px;font-size:17px">Крутить</button>
+    <details><summary>Таблица выплат</summary><div class="pt" id="ptab"></div></details>
+  </div>
+
+  <div class="box" id="g-crash" hidden>
+    <div class="crash" id="crBox"><svg id="crSvg"></svg><div class="cm n" id="crM">×1,00</div><div class="cs" id="crS">Забери выигрыш до взрыва ракеты</div></div>
+    <div class="hist" id="crH"></div>
+    <button class="gold" id="bCr" style="min-height:56px;font-size:17px">Запустить ракету</button>
+  </div>
+
+  <div class="box" id="g-coin" hidden>
+    <div class="coinw"><div class="c3" id="c3"><div class="fa" id="cfa"></div><div class="fb" id="cfb"></div></div></div>
+    <div class="res" id="coRes">Угадай сторону — выигрыш ×1,94</div>
+    <div class="sides"><button data-side="0" class="on">Комета</button><button data-side="1">Звезда</button></div>
+    <button class="gold" id="bFlip" style="min-height:56px;font-size:17px">Подбросить</button>
+  </div>
+
+  <div class="box"><h3 style="margin-bottom:10px">Твоя статистика в казино</h3><div class="cstat" id="cStat"></div></div>
+  <div class="note">Казино работает только на игровые KMT. Реальных денег здесь нет и не будет.</div>
+</main>
+
+<style>
 nav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:rgba(9,12,28,.94);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(10px)}
-nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-nav button{background:none;color:var(--dim);font-size:12px;display:grid;justify-items:center;gap:2px;padding:6px 0;min-height:56px;border-radius:12px}
+nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+nav button{background:none;color:var(--dim);font-size:11px;display:grid;justify-items:center;gap:2px;padding:6px 0;min-height:56px;border-radius:12px}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--gold);background:rgba(255,182,39,.08)}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-12px);background:#1d2550;border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-size:14px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
@@ -242,6 +321,7 @@ nav button.on{color:var(--gold);background:rgba(255,182,39,.08)}
 <nav><div>
   <button class="on" data-t="tap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 15l6-6"/><circle cx="15" cy="9" r="2"/></svg>Тап</button>
   <button data-t="mine"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 16l4-6 4 3 5-8"/></svg>Майнинг</button>
+  <button data-t="cas"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="16" cy="16" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="16" cy="8" r="1.3" fill="currentColor"/><circle cx="8" cy="16" r="1.3" fill="currentColor"/></svg>Казино</button>
   <button data-t="task"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Задания</button>
   <button data-t="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Профиль</button>
 </div></nav>
@@ -277,9 +357,10 @@ const DAILY = [500, 1000, 2500, 5000, 15000, 25000, 100000];
 
 const KEY = 'kometa1';
 const blank = () => ({ bal: 0, en: 1000, lv: {}, tapLv: 0, enLv: 0, daily: { last: '', streak: 0 }, full: { day: '', used: 0 }, ach: {}, ts: Date.now(),
-  st: { taps: 0, tapE: 0, pasE: 0, bonus: 0, spent: 0, buys: 0, first: Date.now(), days: [], time: 0, maxBal: 0 } });
+  st: { taps: 0, tapE: 0, pasE: 0, bonus: 0, spent: 0, buys: 0, first: Date.now(), days: [], time: 0, maxBal: 0 },
+  cas: { bets: 0, wag: 0, won: 0, big: 0, wins: 0, hist: [] } });
 let S = blank();
-const load = (raw) => { try { const o = JSON.parse(raw), b = blank(); o.st = Object.assign(b.st, o.st); o.daily = Object.assign(b.daily, o.daily); o.full = Object.assign(b.full, o.full); return Object.assign(b, o); } catch (e) { return null; } };
+const load = (raw) => { try { const o = JSON.parse(raw), b = blank(); o.st = Object.assign(b.st, o.st); o.daily = Object.assign(b.daily, o.daily); o.full = Object.assign(b.full, o.full); o.cas = Object.assign(b.cas, o.cas); return Object.assign(b, o); } catch (e) { return null; } };
 try { const r = localStorage.getItem(KEY); if (r) S = load(r) || S; } catch (e) {}
 const save = () => { S.ts = Date.now(); const j = JSON.stringify(S); try { localStorage.setItem(KEY, j); } catch (e) {} try { if (cloudOk()) tg().CloudStorage.setItem(KEY, j); } catch (e) {} };
 
@@ -328,6 +409,7 @@ const renderTop = () => {
   $('lvName').textContent = LV[l][0]; $('lvNum').textContent = `${l + 1} / ${LV.length}`;
   $('lvBar').style.width = nx ? Math.min(100, (e - LV[l][1]) / (nx[1] - LV[l][1]) * 100) + '%' : '100%';
   $('hTap').textContent = '+' + fmt(perTap()); $('hNext').textContent = nx ? fmt(nx[1] - e) : 'макс.'; $('hHour').textContent = '+' + fmt(perHour());
+  $('cBal').textContent = fmt(S.bal);
   $('enV').textContent = Math.floor(S.en); $('enM').textContent = maxEn(); $('enBar').style.width = (S.en / maxEn() * 100) + '%';
   $('pRank').textContent = `${LV[l][0]} · уровень ${l + 1}`;
 };
@@ -377,12 +459,13 @@ const renderMe = () => {
   const st = S.st, f = new Date(st.first);
   $('sGrid').innerHTML = [[fmt(earned()), 'Заработано всего'], [fmt(st.taps), 'Тапов сделано'], [fmt(st.tapE), 'С тапов'], [fmt(st.pasE), 'С майнинга'],
     [fmt(st.bonus), 'Награды и задания'], [fmt(st.spent), 'Потрачено'], [fmt(st.buys), 'Улучшений карточек'], [fmt(st.maxBal), 'Макс. баланс'],
+    [String(S.cas.bets), 'Ставок в казино'], [(S.cas.won - S.cas.wag >= 0 ? '+' : '') + fmt(S.cas.won - S.cas.wag), 'Итог казино'],
     [st.days.length, 'Дней в игре'], [dur(st.time), 'Время в игре'], [String(S.daily.streak), 'Серия входов'], [f.toLocaleDateString('ru-RU'), 'Первый запуск']]
     .map(([v, l]) => `<div><b class="n">${esc(v)}</b><span>${l}</span></div>`).join('');
 };
 
 let tab = 'tap';
-const renderTab = () => { renderTop(); if (tab === 'mine') renderMine(); if (tab === 'task') renderTask(); if (tab === 'me') renderMe(); };
+const renderTab = () => { renderTop(); if (tab === 'mine') renderMine(); if (tab === 'task') renderTask(); if (tab === 'me') renderMe(); if (tab === 'cas') renderCas(); };
 
 /* ---------- тап ---------- */
 const coin = $('coin'), stage = coin.parentElement;
@@ -437,10 +520,143 @@ $('cfY').addEventListener('click', () => { S = blank(); markDay(); $('cf').hidde
 
 const go = (t) => {
   tab = t; document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t));
-  ['tap', 'mine', 'task', 'me'].forEach(k => { $('tab-' + k).hidden = k !== t; });
+  ['tap', 'mine', 'cas', 'task', 'me'].forEach(k => { $('tab-' + k).hidden = k !== t; });
   window.scrollTo(0, 0); haptic('soft'); renderTab();
 };
 document.querySelector('nav').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); });
+
+/* ---------- казино ---------- */
+const SYM = [
+  '<svg viewBox="0 0 40 40"><circle cx="27" cy="14" r="11" fill="#3ee6ff" opacity=".25"/><path d="M5 35 Q18 27 25 14 l5 3 Q21 31 5 35z" fill="#3ee6ff" opacity=".75"/><circle cx="27" cy="14" r="6.5" fill="#fff"/></svg>',
+  '<svg viewBox="0 0 40 40"><polygon points="20,3 25,15 38,15 27.5,23 31.5,36 20,28 8.5,36 12.5,23 2,15 15,15" fill="#ffe08a" stroke="#ffb627" stroke-width="2" stroke-linejoin="round"/></svg>',
+  '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="#c06cff"/><circle cx="16" cy="16" r="3" fill="#e2b5ff" opacity=".6"/><ellipse cx="20" cy="21" rx="18" ry="5" fill="none" stroke="#ffd3ff" stroke-width="2.5" transform="rotate(-18 20 20)"/></svg>',
+  '<svg viewBox="0 0 40 40"><path d="M20 3c7 6 8 15 5 23h-10C12 18 13 9 20 3z" fill="#f3f5ff"/><circle cx="20" cy="15" r="3.5" fill="#3ee6ff"/><path d="M15 25l-6 7 7-2zM25 25l6 7-7-2z" fill="#ff6b7d"/><path d="M17 27h6l-3 10z" fill="#ffb627"/></svg>',
+  '<svg viewBox="0 0 40 40"><path d="M10 6h20l7 10-17 20L3 16z" fill="#4ef0a0"/><path d="M3 16h34M14 6l-4 10 10 20 10-20-4-10" fill="none" stroke="#d6ffe9" stroke-width="1.5"/></svg>',
+  '<svg viewBox="0 0 40 40"><text x="20" y="33" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="34" fill="#ff6b7d" stroke="#ffe08a" stroke-width="1.5">7</text></svg>'];
+const SN = ['Комета', 'Звезда', 'Планета', 'Ракета', 'Кристалл', 'Семёрка'];
+const SW = [30, 25, 20, 12, 8, 5], P3 = [5, 10, 20, 40, 100, 300], P2 = [0.3, 0.5, 1, 1.5, 2, 3];
+const wpick = () => { let r = Math.random() * 100; for (let i = 0; i < 6; i++) { r -= SW[i]; if (r < 0) return i; } return 0; };
+const mx = (v) => String(v).replace('.', ',');
+let bet = 100, gm = 'slot', busy = false, side = 0, coinRot = 0;
+
+const fixBet = () => { bet = Math.max(10, Math.min(Math.floor(bet), Math.max(10, Math.floor(S.bal)))); };
+const renderBet = () => { fixBet(); $('betV').textContent = fmt(bet); };
+const step = () => bet < 100 ? 10 : bet < 1000 ? 100 : bet < 10000 ? 1000 : bet < 1e5 ? 10000 : 1e5;
+$('bMinus').addEventListener('click', () => { if (busy) return; bet -= step(); renderBet(); haptic('soft'); });
+$('bPlus').addEventListener('click', () => { if (busy) return; bet += step(); renderBet(); haptic('soft'); });
+document.querySelector('.chips').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-bet]'); if (!b || busy) return; const k = b.dataset.bet;
+  bet = k === 'half' ? bet / 2 : k === 'x2' ? bet * 2 : k === 'max' ? S.bal : +k; renderBet(); haptic('soft');
+});
+const place = () => {
+  if (busy) return 0; fixBet();
+  if (S.bal < bet) { haptic('err'); toast('Не хватает KMT для ставки (минимум 10)'); return 0; }
+  S.bal -= bet; S.cas.bets++; S.cas.wag += bet; renderTop(); return bet;
+};
+const pay = (v, b) => {
+  if (v > 0) { S.bal += v; S.cas.won += v; if (S.bal > S.st.maxBal) S.st.maxBal = S.bal; }
+  if (v > b) { S.cas.wins++; S.cas.big = Math.max(S.cas.big, v - b); }
+  save(); renderTop(); renderCasStat();
+};
+const renderCasStat = () => {
+  const c = S.cas, net = c.won - c.wag;
+  $('cStat').innerHTML = [[fmt(c.bets), 'Ставок'], [fmt(c.wins), 'Выигрышей'], [fmt(c.wag), 'Поставлено'], [fmt(c.won), 'Выплачено'],
+    [`<span class="${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : ''}${fmt(net)}</span>`, 'Итог'], ['+' + fmt(c.big), 'Крупнейший выигрыш']]
+    .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+};
+const renderHist = () => { $('crH').innerHTML = S.cas.hist.length ? S.cas.hist.slice().reverse().map(v => `<span class="${v < 2 ? 'lo' : 'hi'}">×${mx(v.toFixed(2))}</span>`).join('') : '<span style="color:var(--dim)">Здесь будут прошлые взлёты</span>'; };
+const renderCas = () => { renderBet(); renderCasStat(); renderHist(); };
+
+$('ptab').innerHTML = SYM.map((s, i) => `${s}<span>${SN[i]}</span><span class="n">3 = ×${mx(P3[i])}</span><span class="n">2 = ×${mx(P2[i])}</span>`).reverse().join('');
+[0, 1, 2].forEach(i => { $('r' + i).innerHTML = SYM[[5, 4, 3][i]]; });
+$('gms').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  if (busy) { toast('Дождись окончания игры'); return; }
+  gm = b.dataset.g; document.querySelectorAll('#gms button').forEach(x => x.classList.toggle('on', x === b));
+  ['slot', 'crash', 'coin'].forEach(g => { $('g-' + g).hidden = g !== gm; }); haptic('soft'); if (gm === 'crash') drawCr();
+});
+
+/* слоты */
+$('bSpin').addEventListener('click', () => {
+  const b = place(); if (!b) return;
+  busy = true; $('bSpin').disabled = true; $('sRes').className = 'res'; $('sRes').textContent = 'Крутим…';
+  const fin = [wpick(), wpick(), wpick()], iv = [];
+  [0, 1, 2].forEach(i => { const r = $('r' + i); r.classList.remove('win'); r.classList.add('spin'); iv[i] = setInterval(() => { r.innerHTML = SYM[Math.floor(Math.random() * 6)]; }, 80); });
+  [0, 1, 2].forEach(i => setTimeout(() => {
+    clearInterval(iv[i]); const r = $('r' + i); r.classList.remove('spin'); r.innerHTML = SYM[fin[i]]; haptic('medium');
+    if (i < 2) return;
+    const [a, c, d] = fin; let m = 0, w = [];
+    if (a === c && c === d) { m = P3[a]; w = [0, 1, 2]; } else if (a === c || c === d || a === d) { const s = a === c || a === d ? a : c; m = P2[s]; w = [0, 1, 2].filter(k => fin[k] === s); }
+    const v = Math.floor(b * m); w.forEach(k => $('r' + k).classList.add('win'));
+    const el = $('sRes');
+    if (m >= 1) { el.className = 'res w'; el.textContent = `×${mx(m)} — выигрыш +${fmt(v)} KMT`; haptic(m >= 20 ? 'ok' : 'heavy'); if (m >= 40) toast(`Джекпот ×${m}!`); }
+    else if (m > 0) { el.className = 'res l'; el.textContent = `Пара: вернулось ${fmt(v)} из ${fmt(b)}`; }
+    else { el.className = 'res l'; el.textContent = 'Мимо. Ещё разок?'; }
+    pay(v, b); busy = false; $('bSpin').disabled = false;
+  }, 700 + i * 400));
+});
+
+/* ракета */
+const cr = { on: false, b: 0, cp: 1, t0: 0, m: 1, out: 0, pts: [[0, 1]], last: 0 };
+const drawCr = () => {
+  const sv = $('crSvg'), W = sv.clientWidth, H = sv.clientHeight; if (!W) return;
+  const p = cr.pts, tl = p[p.length - 1][0], ml = p[p.length - 1][1];
+  const tM = Math.max(6, tl * 1.15), mM = Math.max(2, ml * 1.2);
+  const X = (t) => 16 + t / tM * (W - 40), Y = (m) => H - 18 - (m - 1) / (mM - 1) * (H - 50);
+  const d = p.map(([t, m], i) => `${i ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(m).toFixed(1)}`).join(' ');
+  const ex = X(tl), ey = Y(ml), boom = !cr.on && p.length > 1 && !cr.out ? 1 : !cr.on && p.length > 1;
+  const grid = [1, 2, 5, 10, 20, 50, 100].filter(v => v < mM).map(v => `<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#252d52" stroke-dasharray="3 5"/><text x="${W - 6}" y="${Y(v) - 4}" text-anchor="end" font-size="11" fill="#7480ad" font-family="Manrope">×${v}</text>`).join('');
+  sv.innerHTML = `<defs><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ee6ff" stop-opacity=".35"/><stop offset="1" stop-color="#3ee6ff" stop-opacity="0"/></linearGradient></defs>${grid}
+    <path d="${d} L${ex} ${H} L${X(0)} ${H}Z" fill="url(#cf)"/><path d="${d}" fill="none" stroke="#3ee6ff" stroke-width="3" stroke-linecap="round"/>
+    ${boom && p.length > 1 ? `<circle cx="${ex}" cy="${ey}" r="22" fill="#ff6b7d" opacity=".35"/><circle cx="${ex}" cy="${ey}" r="10" fill="#ffb627"/>` : `<g transform="translate(${ex - 14} ${ey - 26}) rotate(35 14 14)">${SYM[3].replace('<svg viewBox="0 0 40 40">', '<svg width="30" height="30" viewBox="0 0 40 40">')}</g>`}`;
+};
+const crRo = new ResizeObserver(drawCr); crRo.observe($('crBox'));
+const crEnd = () => {
+  cr.on = false; busy = false; cr.m = cr.cp; cr.pts.push([cr.pts[cr.pts.length - 1][0], cr.cp]);
+  const M = $('crM'); M.textContent = '×' + mx(cr.cp.toFixed(2));
+  if (cr.out) { M.className = 'cm n won'; $('crS').textContent = `Ты забрал на ×${mx(cr.out.toFixed(2))}, ракета взорвалась на ×${mx(cr.cp.toFixed(2))}`; }
+  else { M.className = 'cm n boom'; $('crS').textContent = `Взрыв! Ставка ${fmt(cr.b)} сгорела`; haptic('err'); pay(0, cr.b); }
+  S.cas.hist.push(cr.cp); if (S.cas.hist.length > 15) S.cas.hist.shift(); renderHist(); save();
+  const bt = $('bCr'); bt.className = 'gold'; bt.disabled = false; bt.textContent = 'Запустить ракету';
+  drawCr();
+};
+const crLoop = (now) => {
+  if (!cr.on) return;
+  const t = (now - cr.t0) / 1000, m = Math.exp(0.12 * t);
+  if (m >= cr.cp) { crEnd(); return; }
+  cr.m = m; if (now - cr.last > 40) { cr.pts.push([t, m]); cr.last = now; }
+  $('crM').textContent = '×' + mx(m.toFixed(2));
+  if (!cr.out) { const v = Math.floor(cr.b * m); $('bCr').textContent = `Забрать ${fmt(v)}`; $('crS').textContent = `Ставка ${fmt(cr.b)} · жми, пока не взорвалась`; }
+  drawCr(); requestAnimationFrame(crLoop);
+};
+$('bCr').addEventListener('click', () => {
+  const bt = $('bCr');
+  if (cr.on) {
+    if (cr.out) return; cr.out = cr.m; const v = Math.floor(cr.b * cr.m); pay(v, cr.b); haptic('ok');
+    $('crM').className = 'cm n won'; $('crS').textContent = `Забрал +${fmt(v)} KMT на ×${mx(cr.m.toFixed(2))}`;
+    bt.disabled = true; bt.textContent = 'Ждём, где взорвётся…'; return;
+  }
+  const b = place(); if (!b) return;
+  const u = Math.random(); cr.cp = Math.max(1, Math.floor(97 / (1 - u)) / 100);
+  Object.assign(cr, { on: true, b, out: 0, m: 1, pts: [[0, 1]], t0: performance.now(), last: 0 }); busy = true;
+  $('crM').className = 'cm n'; bt.className = 'cashb'; haptic('medium'); requestAnimationFrame(crLoop);
+});
+
+/* монетка */
+$('cfa').innerHTML = SYM[0]; $('cfb').innerHTML = SYM[1];
+document.querySelector('.sides').addEventListener('click', (e) => { const b = e.target.closest('[data-side]'); if (!b || busy) return; side = +b.dataset.side; document.querySelectorAll('.sides button').forEach(x => x.classList.toggle('on', x === b)); haptic('soft'); });
+$('bFlip').addEventListener('click', () => {
+  const b = place(); if (!b) return;
+  busy = true; $('bFlip').disabled = true; $('coRes').className = 'res'; $('coRes').textContent = 'Летит…';
+  const res = Math.random() < .5 ? 0 : 1, curFace = Math.round(coinRot / 180) % 2;
+  coinRot += 1800 + ((res - curFace + 2) % 2) * 180; $('c3').style.transform = `rotateY(${coinRot}deg)`; haptic('light');
+  setTimeout(() => {
+    const win = res === side, v = win ? Math.floor(b * 1.94) : 0; const el = $('coRes');
+    if (win) { el.className = 'res w'; el.textContent = `${['Комета', 'Звезда'][res]}! Выигрыш +${fmt(v)} KMT`; haptic('ok'); }
+    else { el.className = 'res l'; el.textContent = `Выпала ${['комета', 'звезда'][res]}. Не повезло`; haptic('err'); }
+    pay(v, b); busy = false; $('bFlip').disabled = false;
+  }, 1450);
+});
 
 /* ---------- время ---------- */
 let saveT = 0, slow = 0;
