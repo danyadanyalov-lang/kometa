@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Комета KMT</title>
+<meta name="claude:search" content="Тапалка tap-to-earn для Telegram Mini App с собственной валютой Комета (KMT): тапаешь по большой светящейся монете, тратишь энергию, покупаешь майнинг-карточки с доходом в час, растёшь по уровням от Новичка до Легенды. Есть бусты, ежедневная награда, задания, профиль с данными Telegram-аккаунта и подробная статистика. Космический тёмный стиль, похоже на Hamster Kombat и Notcoin.">
+<script async src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+/* VOICE: азартная космическая тапалка, глянцевая и яркая. IDEA: обсерватория — монета-комета как светило в центре неба.
+   PICTURE: огромная золотая монета с кометой, вокруг сияние и орбиты, по тапу летят +N.
+   COLOUR: глубокий космос #070a16, золото монеты #ffb627, бирюзовый акцент энергии #3ee6ff. TYPE: Unbounded для цифр, Manrope для текста.
+   LAYOUT: профиль и баланс сверху, монета по центру, энергия снизу, вкладки внизу экрана. */
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap');
+:root{color-scheme:dark;--bg:#070a16;--card:#11162a;--card2:#181f3a;--line:#252d52;--ink:#f3f5ff;--soft:#aab2d6;--dim:#7480ad;--gold:#ffb627;--goldL:#ffe08a;--cyan:#3ee6ff;--green:#4ef0a0;--red:#ff6b7d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip;user-select:none}
+body{min-height:100vh;padding-bottom:calc(80px + env(safe-area-inset-bottom));background:radial-gradient(120% 60% at 50% 38%,#1b1f4a 0%,#0c0f26 45%,var(--bg) 75%) fixed}
+button{font:800 15px Manrope,sans-serif;border:0;border-radius:14px;cursor:pointer;min-height:44px;color:var(--ink)}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.n{font-family:Unbounded,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:480px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:calc(env(safe-area-inset-top) + 12px) 0 6px}
+.prof{display:flex;align-items:center;gap:10px;background:rgba(17,22,42,.75);border:1px solid var(--line);border-radius:18px;padding:8px 12px 8px 8px}
+.ava{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font:800 17px Unbounded,sans-serif;color:#1a1200;background:linear-gradient(135deg,var(--goldL),var(--gold));overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover}
+.pn{flex:1;line-height:1.25}
+.pn b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn span{font-size:12px;color:var(--dim)}
+.prem{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:linear-gradient(90deg,#6c8cff,#c06cff);color:#fff;vertical-align:2px;margin-left:4px}
+.lvl{text-align:right;font-size:12px;color:var(--soft);min-width:96px}
+.lvl b{display:block;color:var(--ink);font-size:13px}
+.lbar{height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
+.lbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:3px;transition:width .3s}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.stats3 div{background:rgba(17,22,42,.75);border:1px solid var(--line);border-radius:14px;padding:7px 6px;text-align:center}
+.stats3 span{display:block;font-size:11px;color:var(--dim)}
+.stats3 b{font-size:14px}
+.stats3 .g{color:var(--gold)}.stats3 .c{color:var(--cyan)}.stats3 .e{color:var(--green)}
+</style>
+<header class="top wrap">
+  <div class="prof">
+    <div class="ava" id="ava">?</div>
+    <div class="pn"><b id="uName">Гость</b><span id="uNick">откройте в Telegram</span></div>
+    <div class="lvl"><b id="lvName">Новичок</b><span id="lvNum">1 / 8</span><div class="lbar"><i id="lvBar"></i></div></div>
+  </div>
+  <div class="stats3">
+    <div><span>За тап</span><b class="n g" id="hTap">+1</b></div>
+    <div><span>До уровня</span><b class="n c" id="hNext">5K</b></div>
+    <div><span>В час</span><b class="n e" id="hHour">+0</b></div>
+  </div>
+</header>
+
+<style>
+.bal{display:flex;justify-content:center;align-items:center;gap:10px;margin:18px 0 4px;font-size:clamp(32px,10vw,44px);font-weight:800}
+.bal svg{width:42px;height:42px;flex:none}
+.stage{position:relative;display:grid;place-items:center;margin:8px auto 0;width:min(78vw,330px);aspect-ratio:1;perspective:700px}
+.halo{position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,rgba(255,182,39,.35) 0%,rgba(62,230,255,.12) 45%,transparent 68%);animation:breathe 4s ease-in-out infinite}
+.orbit{position:absolute;inset:-4%;border-radius:50%;border:1px dashed rgba(62,230,255,.25);animation:spin 40s linear infinite}
+.orbit::after{content:'';position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{transform:scale(1.06);opacity:.8}}
+#coin{position:relative;width:100%;height:100%;border-radius:50%;cursor:pointer;touch-action:manipulation;transition:transform .12s ease-out;filter:drop-shadow(0 24px 40px rgba(255,140,0,.35))}
+#coin svg{width:100%;height:100%;display:block;pointer-events:none}
+.fl{position:absolute;font:800 30px Unbounded,sans-serif;color:#fff;text-shadow:0 0 12px rgba(255,182,39,.9);pointer-events:none;animation:fl 1s ease-out forwards;z-index:3}
+@keyframes fl{to{transform:translateY(-120px);opacity:0}}
+.sp{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--goldL);pointer-events:none;z-index:2;animation:sp .7s ease-out forwards}
+@keyframes sp{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.en{display:flex;align-items:center;gap:10px;margin:22px 0 0}
+.en .ic{width:28px;height:28px;flex:none}
+.en .tx{font-size:14px;color:var(--soft);white-space:nowrap}
+.en .tx b{color:var(--ink)}
+.ebar{flex:1;height:12px;border-radius:7px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.ebar i{display:block;height:100%;background:linear-gradient(90deg,#1aa3ff,var(--cyan));box-shadow:0 0 12px var(--cyan);transition:width .15s}
+.boostB{background:var(--card2);border:1px solid var(--line);padding:0 14px;color:var(--cyan)}
+</style>
+<main class="wrap" id="tab-tap">
+  <div class="bal"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#ffb627"/><circle cx="24" cy="24" r="17" fill="none" stroke="#c77800" stroke-width="2"/><path d="M15 31 L27 19" stroke="#fff3c4" stroke-width="5" stroke-linecap="round" opacity=".55"/><circle cx="29" cy="18" r="5.5" fill="#fff8de"/></svg><span class="n" id="bal">0</span></div>
+  <div class="stage">
+    <div class="halo"></div><div class="orbit"></div>
+    <div id="coin" role="button" aria-label="Тапнуть монету" tabindex="0">
+      <svg viewBox="0 0 200 200">
+        <defs>
+          <radialGradient id="cg" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff1b8"/><stop offset=".35" stop-color="#ffc23d"/><stop offset=".8" stop-color="#e88a00"/><stop offset="1" stop-color="#a85500"/></radialGradient>
+          <radialGradient id="ig" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#2a2f6e"/><stop offset="1" stop-color="#0d1030"/></radialGradient>
+          <linearGradient id="tail" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3ee6ff" stop-opacity="0"/><stop offset=".6" stop-color="#3ee6ff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+          <radialGradient id="head"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#bff6ff"/><stop offset="1" stop-color="#3ee6ff" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="100" cy="100" r="98" fill="url(#cg)"/>
+        <circle cx="100" cy="100" r="90" fill="none" stroke="#fff3c4" stroke-width="1.5" opacity=".6"/>
+        <g fill="#b86400" opacity=".55">
+          <circle cx="100" cy="6" r="2.4"/><circle cx="100" cy="194" r="2.4"/><circle cx="6" cy="100" r="2.4"/><circle cx="194" cy="100" r="2.4"/>
+          <circle cx="33.5" cy="33.5" r="2.4"/><circle cx="166.5" cy="33.5" r="2.4"/><circle cx="33.5" cy="166.5" r="2.4"/><circle cx="166.5" cy="166.5" r="2.4"/>
+        </g>
+        <circle cx="100" cy="100" r="74" fill="url(#ig)" stroke="#8a4a00" stroke-width="3"/>
+        <g fill="#fff"><circle cx="62" cy="70" r="1.3"/><circle cx="140" cy="140" r="1.6"/><circle cx="72" cy="140" r="1"/><circle cx="128" cy="62" r="1.1"/><circle cx="148" cy="98" r="1"/><circle cx="56" cy="110" r="1.4"/><circle cx="96" cy="156" r="1"/></g>
+        <path d="M48 152 Q 88 128 118 86 L 128 94 Q 96 136 48 152 Z" fill="url(#tail)"/>
+        <path d="M58 158 Q 96 140 122 98" stroke="#3ee6ff" stroke-width="2" fill="none" opacity=".5"/>
+        <circle cx="126" cy="84" r="26" fill="url(#head)"/>
+        <circle cx="126" cy="84" r="10" fill="#fff"/>
+        <ellipse cx="72" cy="52" rx="30" ry="12" fill="#fff" opacity=".18" transform="rotate(-30 72 52)"/>
+      </svg>
+    </div>
+  </div>
+  <div class="en">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#3ee6ff"/></svg>
+    <span class="tx"><b class="n" id="enV">1000</b> / <span class="n" id="enM">1000</span></span>
+    <div class="ebar"><i id="enBar"></i></div>
+    <button class="boostB" id="goBoost">Буст</button>
+  </div>
+</main>
+
+<style>
+.hd{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 12px}
+.hd h2{font:800 22px Unbounded,sans-serif;margin:0}
+.hd span{font-size:13px;color:var(--dim)}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+.cats button{background:none;color:var(--dim);font-size:14px;min-height:40px;border-radius:10px}
+.cats button.on{background:var(--card2);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cd{position:relative;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:170px;font-weight:500}
+.cd .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--cc) 18%,transparent)}
+.cd .ico svg{width:26px;height:26px;fill:none;stroke:var(--cc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cd h3{margin:0;font-size:14px;line-height:1.2}
+.cd .pp{font-size:12px;color:var(--dim)}
+.cd .pp b{color:var(--green)}
+.cd .ft{margin-top:auto;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--dim)}
+.cd .ft .n{color:var(--gold);font-size:13px}
+.cd.no .ft .n{color:var(--red)}
+.cd.lock{opacity:.55}
+.cd .ft span:first-child{white-space:nowrap;margin-right:6px}
+.cd.lock .ft .n{color:var(--dim);font:700 11px/1.2 Manrope,sans-serif;white-space:normal;text-align:right}
+</style>
+<main class="wrap" id="tab-mine" hidden>
+  <div class="hd"><h2>Майнинг</h2><span>доход в час: <b class="n" id="mHour" style="color:var(--green)">0</b></span></div>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="cards"></div>
+</main>
+
+<style>
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.box h3{margin:0 0 4px;font-size:16px}
+.box p{margin:0 0 12px;font-size:13px;color:var(--soft)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.days div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font-size:10px;color:var(--dim)}
+.days b{display:block;font-size:11px;color:var(--soft);font-family:Unbounded,sans-serif}
+.days .done{border-color:#3b6b4f;background:rgba(78,240,160,.1)}
+.days .done b{color:var(--green)}
+.days .now{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.gold{background:linear-gradient(180deg,var(--goldL),var(--gold));color:#2a1800;width:100%}
+.ach{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ach:first-of-type{border-top:0}
+.ach b{font-size:14px}
+.ach span{font-size:12px;color:var(--dim)}
+.ach .pb{grid-column:1;height:5px;border-radius:3px;background:var(--card2);overflow:hidden}
+.ach .pb i{display:block;height:100%;background:var(--cyan)}
+.ach button{grid-row:1/4;grid-column:2;padding:0 12px;background:var(--card2);border:1px solid var(--line);font-size:13px;min-width:92px}
+.ach button.ok{background:linear-gradient(180deg,var(--goldL),var(--gold));color:#2a1800;border:0}
+.ach button.got{color:var(--green);background:none;border:0}
+.bst{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.bst:first-of-type{border-top:0}
+.bst svg{width:44px;height:44px}
+.bst b{display:block;font-size:14px}
+.bst span{font-size:12px;color:var(--dim)}
+.bst button{padding:0 12px;min-width:92px;background:var(--card2);border:1px solid var(--line);font-size:13px;color:var(--gold)}
+</style>
+<main class="wrap" id="tab-task" hidden>
+  <div class="hd"><h2>Задания</h2></div>
+  <div class="box">
+    <h3>Ежедневная награда</h3>
+    <p>Заходи каждый день — награда растёт. Пропустишь день, серия начнётся заново.</p>
+    <div class="days" id="days"></div>
+    <button class="gold" id="bDaily">Забрать</button>
+  </div>
+  <div class="box" id="boosts">
+    <h3>Бусты</h3>
+    <div id="bList"></div>
+  </div>
+  <div class="box">
+    <h3>Достижения</h3>
+    <div id="aList"></div>
+  </div>
+</main>
+
+<style>
+.pc{text-align:center;padding:20px 14px 16px;background:radial-gradient(100% 80% at 50% 0%,#232a5c,var(--card));border:1px solid var(--line);border-radius:22px;margin-bottom:12px}
+.pc .ava{width:84px;height:84px;font-size:32px;margin:0 auto 10px;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--gold)}
+.pc h2{font:800 20px Unbounded,sans-serif;margin:0;overflow-wrap:anywhere}
+.pc .nk{color:var(--cyan);font-size:14px;margin-top:2px}
+.pc .rk{display:inline-block;margin-top:10px;font-size:13px;font-weight:800;padding:5px 12px;border-radius:99px;background:rgba(255,182,39,.15);color:var(--gold)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:0 12px;font-size:14px}
+.kv dt{color:var(--dim);padding:9px 0;border-top:1px solid var(--line)}
+.kv dd{margin:0;text-align:right;padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.kv dt:first-of-type,.kv dd:first-of-type{border-top:0}
+.sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.sg div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.sg b{display:block;font:800 clamp(16px,5vw,20px) Unbounded,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg span{font-size:12px;color:var(--dim)}
+.note{font-size:12px;color:var(--dim);text-align:center;margin:4px 0 12px}
+.rst{width:100%;background:none;color:var(--dim)}
+.cf{background:rgba(255,107,125,.1);border:1px solid #6b2a36;border-radius:14px;padding:12px;margin-top:6px}
+.cf p{margin:0 0 10px;font-size:14px}
+.cf div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cf .y{background:var(--red);color:#fff}.cf .no{background:var(--card2)}
+</style>
+<main class="wrap" id="tab-me" hidden>
+  <div class="hd"><h2>Профиль</h2></div>
+  <div class="pc">
+    <div class="ava" id="pAva">?</div>
+    <h2 id="pName">Гость</h2>
+    <div class="nk" id="pNick"></div>
+    <div class="rk" id="pRank">Новичок</div>
+  </div>
+  <div class="box"><h3>Telegram-аккаунт</h3><dl class="kv" id="tgInfo"></dl></div>
+  <div class="note" id="tgNote"></div>
+  <div class="hd" style="margin-top:6px"><h2 style="font-size:18px">Статистика</h2></div>
+  <div class="sg" id="sGrid"></div>
+  <button class="rst" id="bReset">Сбросить прогресс</button>
+  <div class="cf" id="cf" hidden><p>Удалить все монеты, карточки и статистику?</p><div><button class="y" id="cfY">Удалить</button><button class="no" id="cfN">Отмена</button></div></div>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:rgba(9,12,28,.94);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(10px)}
+nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+nav button{background:none;color:var(--dim);font-size:12px;display:grid;justify-items:center;gap:2px;padding:6px 0;min-height:56px;border-radius:12px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--gold);background:rgba(255,182,39,.08)}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-12px);background:#1d2550;border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-size:14px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;z-index:15;background:rgba(5,7,18,.7);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
+.modal .box{max-width:360px;width:100%;text-align:center;padding:24px 18px}
+.modal .big{font:800 34px Unbounded,sans-serif;color:var(--gold);margin:8px 0 16px}
+</style>
+<nav><div>
+  <button class="on" data-t="tap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 15l6-6"/><circle cx="15" cy="9" r="2"/></svg>Тап</button>
+  <button data-t="mine"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 16l4-6 4 3 5-8"/></svg>Майнинг</button>
+  <button data-t="task"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Задания</button>
+  <button data-t="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Профиль</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+<div class="modal" id="offM" hidden><div class="box"><h3>Пока тебя не было</h3><p>Твои карточки намайнили</p><div class="big n" id="offV">0</div><button class="gold" id="offOk">Забрать</button></div></div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const tg = () => window.Telegram && window.Telegram.WebApp;
+const cloudOk = () => { const w = tg(); return !!(w && w.CloudStorage && w.isVersionAtLeast && w.isVersionAtLeast('6.9')); };
+const haptic = (k) => { try { const h = tg() && tg().HapticFeedback; if (!h) return; k === 'ok' ? h.notificationOccurred('success') : k === 'err' ? h.notificationOccurred('error') : h.impactOccurred(k); } catch (e) {} };
+const esc = (v) => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (v) => { v = Math.floor(v); const a = Math.abs(v); if (a < 1e4) return v.toLocaleString('ru-RU'); const u = [['T', 1e12], ['B', 1e9], ['M', 1e6], ['K', 1e3]].find(([, d]) => a >= d); const x = v / u[1]; return x.toFixed(x < 100 ? 2 : 1).replace(/\.?0+$/, '').replace('.', ',') + u[0]; };
+const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return day(d); };
+let tt; const toast = (m) => { const e = $('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2200); };
+
+/* ---------- данные игры ---------- */
+const LV = [['Новичок', 0], ['Бронза', 5e3], ['Серебро', 25e3], ['Золото', 1e5], ['Платина', 1e6], ['Алмаз', 5e6], ['Мастер', 25e6], ['Легенда', 1e8]];
+const CATS = [['tech', 'Техника', '#3ee6ff'], ['team', 'Команда', '#4ef0a0'], ['mkt', 'Рынок', '#ffb627']];
+const ICO = { scope: '<path d="M3 14l12-6 2 4-12 6z"/><path d="M9 17l-2 5M11 16l3 6"/>', server: '<rect x="4" y="3" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/><path d="M8 6.5h.01M8 17.5h.01"/>', chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>', sat: '<path d="M4 20l5-5M13 4l7 7-4 4-7-7z"/><path d="M3 11l4-4 3 3-4 4zM14 20l4-4-3-3-4 4z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', crown: '<path d="M3 18h18L19 7l-4 4-3-6-3 6-4-4z"/>', users: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c1-3.5 3.5-5 7-5s6 1.5 7 5M16 14c3 0 5 1.5 6 5"/>',
+  smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.5 2.4 2 4 2s3-.5 4-2M9 9h.01M15 9h.01"/>', coin: '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h5a2 2 0 0 1 0 4H9"/>', mega: '<path d="M3 10v4h4l7 5V5L7 10z"/><path d="M18 8a5 5 0 0 1 0 8"/>', hand: '<path d="M7 11V5a2 2 0 0 1 4 0v5M11 10V4a2 2 0 0 1 4 0v6M15 10V6a2 2 0 0 1 4 0v8a7 7 0 0 1-14 0v-2a2 2 0 0 1 4 0"/>' };
+const CARDS = [
+  { id: 'scope', c: 'tech', n: 'Телескоп', b: 100, p: 40, u: 0 }, { id: 'server', c: 'tech', n: 'Сервер-ферма', b: 450, p: 140, u: 0 },
+  { id: 'chip', c: 'tech', n: 'Квантовый чип', b: 3000, p: 700, u: 2 }, { id: 'sat', c: 'tech', n: 'Орбитальная станция', b: 25000, p: 4500, u: 4 },
+  { id: 'user', c: 'team', n: 'Стажёр', b: 150, p: 55, u: 0 }, { id: 'chart', c: 'team', n: 'Аналитик', b: 900, p: 260, u: 1 },
+  { id: 'users', c: 'team', n: 'Команда разработки', b: 6000, p: 1300, u: 3 }, { id: 'crown', c: 'team', n: 'Совет директоров', b: 60000, p: 9000, u: 5 },
+  { id: 'smile', c: 'mkt', n: 'Мемы про KMT', b: 60, p: 25, u: 0 }, { id: 'mega', c: 'mkt', n: 'Реклама у блогеров', b: 1200, p: 380, u: 1 },
+  { id: 'coin', c: 'mkt', n: 'Листинг на бирже', b: 12000, p: 2600, u: 3 }, { id: 'hand', c: 'mkt', n: 'Партнёрство с банком', b: 120000, p: 16000, u: 6 }];
+const DAILY = [500, 1000, 2500, 5000, 15000, 25000, 100000];
+
+const KEY = 'kometa1';
+const blank = () => ({ bal: 0, en: 1000, lv: {}, tapLv: 0, enLv: 0, daily: { last: '', streak: 0 }, full: { day: '', used: 0 }, ach: {}, ts: Date.now(),
+  st: { taps: 0, tapE: 0, pasE: 0, bonus: 0, spent: 0, buys: 0, first: Date.now(), days: [], time: 0, maxBal: 0 } });
+let S = blank();
+const load = (raw) => { try { const o = JSON.parse(raw), b = blank(); o.st = Object.assign(b.st, o.st); o.daily = Object.assign(b.daily, o.daily); o.full = Object.assign(b.full, o.full); return Object.assign(b, o); } catch (e) { return null; } };
+try { const r = localStorage.getItem(KEY); if (r) S = load(r) || S; } catch (e) {}
+const save = () => { S.ts = Date.now(); const j = JSON.stringify(S); try { localStorage.setItem(KEY, j); } catch (e) {} try { if (cloudOk()) tg().CloudStorage.setItem(KEY, j); } catch (e) {} };
+
+const earned = () => S.st.tapE + S.st.pasE + S.st.bonus;
+const lvl = () => { let i = 0; LV.forEach(([, t], k) => { if (earned() >= t) i = k; }); return i; };
+const perTap = () => 1 + S.tapLv + lvl();
+const maxEn = () => 1000 + S.enLv * 500;
+const regen = () => 3 + lvl();
+const cLv = (id) => S.lv[id] || 0;
+const cCost = (c) => Math.round(c.b * 1.55 ** cLv(c.id));
+const cProfit = (c, l = cLv(c.id)) => { let s = 0; for (let i = 0; i < l; i++) s += c.p * 1.12 ** i; return Math.round(s); };
+const perHour = () => CARDS.reduce((a, c) => a + cProfit(c), 0);
+const add = (v, kind) => { S.bal += v; S.st[kind] += v; if (S.bal > S.st.maxBal) S.st.maxBal = S.bal; };
+const markDay = () => { const d = day(); if (!S.st.days.includes(d)) S.st.days.push(d); if (S.st.days.length > 400) S.st.days = S.st.days.slice(-400); };
+
+/* ---------- Telegram-профиль ---------- */
+const U = { ok: false, first: 'Гость', last: '', nick: '', id: '—', lang: '—', prem: false, photo: '', plat: '—', ver: '—' };
+const readTg = () => {
+  try {
+    const w = tg(); if (!w) return;
+    U.plat = w.platform || '—'; U.ver = w.version || '—';
+    const u = w.initDataUnsafe && w.initDataUnsafe.user; if (!u) return;
+    Object.assign(U, { ok: true, first: u.first_name || 'Игрок', last: u.last_name || '', nick: u.username || '', id: String(u.id || '—'), lang: u.language_code || '—', prem: !!u.is_premium, photo: u.photo_url || '' });
+  } catch (e) {}
+};
+const initials = () => (U.first[0] || '?').toUpperCase() + (U.last[0] || '').toUpperCase();
+const setAva = (el) => {
+  el.textContent = initials();
+  if (U.photo && /^https:\/\//.test(U.photo)) { const im = new Image(); im.alt = ''; im.onload = () => { el.textContent = ''; el.appendChild(im); }; im.src = U.photo; }
+};
+const renderUser = () => {
+  const full = (U.first + ' ' + U.last).trim();
+  $('uName').innerHTML = esc(full) + (U.prem ? '<span class="prem">Premium</span>' : '');
+  $('uNick').textContent = U.ok ? (U.nick ? '@' + U.nick : 'ID ' + U.id) : 'откройте в Telegram';
+  $('pName').textContent = full; $('pNick').textContent = U.nick ? '@' + U.nick : (U.ok ? 'без username' : '');
+  setAva($('ava')); setAva($('pAva'));
+  const rows = [['Имя', full], ['Username', U.nick ? '@' + U.nick : '—'], ['ID', U.id], ['Telegram Premium', U.ok ? (U.prem ? 'Да' : 'Нет') : '—'], ['Язык', U.lang], ['Платформа', U.plat], ['Версия Mini App', U.ver]];
+  $('tgInfo').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  $('tgNote').textContent = U.ok ? 'Данные получены из Telegram при запуске игры' : 'Здесь игра открыта вне Telegram. В боте тут появятся твои имя, фото, @username и ID.';
+};
+
+/* ---------- отрисовка ---------- */
+const renderTop = () => {
+  const l = lvl(), e = earned(), nx = LV[l + 1];
+  $('bal').textContent = fmt(S.bal);
+  $('lvName').textContent = LV[l][0]; $('lvNum').textContent = `${l + 1} / ${LV.length}`;
+  $('lvBar').style.width = nx ? Math.min(100, (e - LV[l][1]) / (nx[1] - LV[l][1]) * 100) + '%' : '100%';
+  $('hTap').textContent = '+' + fmt(perTap()); $('hNext').textContent = nx ? fmt(nx[1] - e) : 'макс.'; $('hHour').textContent = '+' + fmt(perHour());
+  $('enV').textContent = Math.floor(S.en); $('enM').textContent = maxEn(); $('enBar').style.width = (S.en / maxEn() * 100) + '%';
+  $('pRank').textContent = `${LV[l][0]} · уровень ${l + 1}`;
+};
+
+let cat = 'tech';
+const renderMine = () => {
+  $('mHour').textContent = '+' + fmt(perHour());
+  $('cats').innerHTML = CATS.map(([k, n]) => `<button data-cat="${k}" class="${k === cat ? 'on' : ''}">${n}</button>`).join('');
+  const col = CATS.find(x => x[0] === cat)[2], l = lvl();
+  $('cards').innerHTML = CARDS.filter(c => c.c === cat).map(c => {
+    const lock = l < c.u, cost = cCost(c), nextP = cProfit(c, cLv(c.id) + 1) - cProfit(c);
+    return `<button class="cd ${lock ? 'lock' : S.bal < cost ? 'no' : ''}" data-card="${c.id}" style="--cc:${col}" ${lock ? 'disabled' : ''}>
+      <div class="ico"><svg viewBox="0 0 24 24">${ICO[c.id]}</svg></div><h3>${c.n}</h3>
+      <div class="pp">Доход в час<br><b class="n">+${fmt(nextP)}</b></div>
+      <div class="ft"><span>ур ${cLv(c.id)}</span><span class="n">${lock ? 'с уровня «' + LV[c.u][0] + '»' : fmt(cost)}</span></div></button>`;
+  }).join('');
+};
+
+const ACH = [
+  { id: 't100', n: 'Первые 100 тапов', g: () => S.st.taps, need: 100, r: 1000 }, { id: 't1k', n: '1 000 тапов', g: () => S.st.taps, need: 1000, r: 5000 },
+  { id: 't10k', n: '10 000 тапов', g: () => S.st.taps, need: 10000, r: 50000 }, { id: 'b1', n: 'Купи первую карточку', g: () => S.st.buys, need: 1, r: 500 },
+  { id: 'b10', n: 'Купи 10 улучшений карточек', g: () => S.st.buys, need: 10, r: 10000 }, { id: 'h1k', n: 'Доход 1 000 в час', g: () => perHour(), need: 1000, r: 15000 },
+  { id: 'h10k', n: 'Доход 10 000 в час', g: () => perHour(), need: 10000, r: 150000 }, { id: 'lv3', n: 'Достигни Серебра', g: () => lvl() + 1, need: 3, r: 20000 },
+  { id: 'd3', n: 'Играй 3 разных дня', g: () => S.st.days.length, need: 3, r: 10000 }];
+const renderTask = () => {
+  const can = S.daily.last !== day(), active = S.daily.last === yesterday() || !can, s = active ? S.daily.streak : 0;
+  const done = can ? s % 7 : ((s - 1) % 7) + 1, idx = can ? s % 7 : -1;
+  $('days').innerHTML = DAILY.map((v, i) => `<div class="${i < done ? 'done' : ''} ${i === idx ? 'now' : ''}">День ${i + 1}<b>${fmt(v)}</b></div>`).join('');
+  $('bDaily').disabled = !can; $('bDaily').textContent = can ? `Забрать ${fmt(DAILY[idx])}` : 'Возвращайся завтра';
+  const fl = S.full.day === day() ? 3 - S.full.used : 3;
+  const bs = [
+    { k: 'full', n: 'Полная энергия', d: `Осталось сегодня: ${fl} из 3`, btn: fl ? 'Бесплатно' : 'Завтра', dis: !fl || S.en >= maxEn(), ic: '#3ee6ff' },
+    { k: 'tap', n: `Мультитап · ур ${S.tapLv + 1}`, d: '+1 монета за каждый тап', cost: Math.round(2000 * 2.1 ** S.tapLv), ic: '#ffb627' },
+    { k: 'en', n: `Лимит энергии · ур ${S.enLv + 1}`, d: '+500 к запасу энергии', cost: Math.round(2000 * 2.1 ** S.enLv), ic: '#4ef0a0' }];
+  $('bList').innerHTML = bs.map(b => `<div class="bst"><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="${b.ic}" opacity=".15"/><path d="M24 9 13 25h8l-2 10 11-16h-8z" fill="${b.ic}"/></svg><div><b>${b.n}</b><span>${b.d}</span></div>
+    <button data-boost="${b.k}" ${b.cost != null ? (S.bal < b.cost ? 'disabled' : '') : (b.dis ? 'disabled' : '')}>${b.cost != null ? '<span class="n">' + fmt(b.cost) + '</span>' : b.btn}</button></div>`).join('');
+  $('aList').innerHTML = ACH.map(a => {
+    const v = Math.min(a.g(), a.need), got = S.ach[a.id], ok = v >= a.need;
+    return `<div class="ach"><b>${a.n}</b><span>Награда: <span class="n" style="color:var(--gold)">+${fmt(a.r)}</span> · ${fmt(v)} / ${fmt(a.need)}</span><div class="pb"><i style="width:${v / a.need * 100}%"></i></div>
+    <button data-ach="${a.id}" class="${got ? 'got' : ok ? 'ok' : ''}" ${got || !ok ? 'disabled' : ''}>${got ? 'Получено' : ok ? 'Забрать' : 'В процессе'}</button></div>`;
+  }).join('');
+};
+
+const dur = (s) => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} ч ${m} мин` : m ? `${m} мин` : `${s} с`; };
+const renderMe = () => {
+  renderUser();
+  const st = S.st, f = new Date(st.first);
+  $('sGrid').innerHTML = [[fmt(earned()), 'Заработано всего'], [fmt(st.taps), 'Тапов сделано'], [fmt(st.tapE), 'С тапов'], [fmt(st.pasE), 'С майнинга'],
+    [fmt(st.bonus), 'Награды и задания'], [fmt(st.spent), 'Потрачено'], [fmt(st.buys), 'Улучшений карточек'], [fmt(st.maxBal), 'Макс. баланс'],
+    [st.days.length, 'Дней в игре'], [dur(st.time), 'Время в игре'], [String(S.daily.streak), 'Серия входов'], [f.toLocaleDateString('ru-RU'), 'Первый запуск']]
+    .map(([v, l]) => `<div><b class="n">${esc(v)}</b><span>${l}</span></div>`).join('');
+};
+
+let tab = 'tap';
+const renderTab = () => { renderTop(); if (tab === 'mine') renderMine(); if (tab === 'task') renderTask(); if (tab === 'me') renderMe(); };
+
+/* ---------- тап ---------- */
+const coin = $('coin'), stage = coin.parentElement;
+let tiltT;
+const tap = (x, y) => {
+  const pt = perTap();
+  if (S.en < pt) { haptic('err'); toast('Энергия закончилась — подожди или возьми буст'); return; }
+  S.en -= pt; add(pt, 'tapE'); S.st.taps++;
+  const r = coin.getBoundingClientRect(), dx = (x - r.left) / r.width - .5, dy = (y - r.top) / r.height - .5;
+  coin.style.transform = `rotateX(${-dy * 24}deg) rotateY(${dx * 24}deg) scale(.96)`;
+  clearTimeout(tiltT); tiltT = setTimeout(() => { coin.style.transform = ''; }, 110);
+  const sr = stage.getBoundingClientRect(), fx = x - sr.left, fy = y - sr.top;
+  const f = document.createElement('div'); f.className = 'fl'; f.textContent = '+' + fmt(pt); f.style.left = (fx - 20) + 'px'; f.style.top = (fy - 30) + 'px';
+  stage.appendChild(f); setTimeout(() => f.remove(), 1000);
+  for (let i = 0; i < 5; i++) { const p = document.createElement('div'); p.className = 'sp'; const a = Math.random() * 6.28, d = 30 + Math.random() * 40; p.style.left = fx + 'px'; p.style.top = fy + 'px'; p.style.setProperty('--dx', Math.cos(a) * d + 'px'); p.style.setProperty('--dy', Math.sin(a) * d + 'px'); stage.appendChild(p); setTimeout(() => p.remove(), 700); }
+  haptic('light'); renderTop();
+};
+const lvBefore = { v: lvl() };
+coin.addEventListener('pointerdown', (e) => { e.preventDefault(); tap(e.clientX, e.clientY); });
+coin.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); const r = coin.getBoundingClientRect(); tap(r.left + r.width / 2, r.top + r.height / 2); } });
+coin.addEventListener('contextmenu', (e) => e.preventDefault());
+
+/* ---------- действия ---------- */
+$('cats').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; haptic('soft'); renderMine(); });
+$('cards').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-card]'); if (!b) return;
+  const c = CARDS.find(x => x.id === b.dataset.card), cost = cCost(c);
+  if (lvl() < c.u) return;
+  if (S.bal < cost) { haptic('err'); toast(`Не хватает ${fmt(cost - S.bal)} KMT`); return; }
+  S.bal -= cost; S.st.spent += cost; S.st.buys++; S.lv[c.id] = cLv(c.id) + 1;
+  haptic('ok'); toast(`${c.n} → ур ${S.lv[c.id]}. Доход: +${fmt(perHour())}/ч`); renderTab(); save();
+});
+$('bDaily').addEventListener('click', () => {
+  if (S.daily.last === day()) return;
+  S.daily.streak = S.daily.last === yesterday() ? S.daily.streak + 1 : 1; S.daily.last = day();
+  const v = DAILY[(S.daily.streak - 1) % 7]; add(v, 'bonus'); haptic('ok'); toast(`День ${((S.daily.streak - 1) % 7) + 1}: +${fmt(v)} KMT`); renderTab(); save();
+});
+$('bList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-boost]'); if (!b) return; const k = b.dataset.boost;
+  if (k === 'full') { if (S.full.day !== day()) S.full = { day: day(), used: 0 }; if (S.full.used >= 3) return; S.full.used++; S.en = maxEn(); toast('Энергия восполнена'); }
+  else { const lvK = k === 'tap' ? 'tapLv' : 'enLv', c = Math.round(2000 * 2.1 ** S[lvK]); if (S.bal < c) return; S.bal -= c; S.st.spent += c; S[lvK]++; toast(k === 'tap' ? `Мультитап: +${fmt(perTap())} за тап` : `Энергия: ${maxEn()}`); }
+  haptic('ok'); renderTab(); save();
+});
+$('aList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ach]'); if (!b) return; const a = ACH.find(x => x.id === b.dataset.ach);
+  if (S.ach[a.id] || a.g() < a.need) return; S.ach[a.id] = 1; add(a.r, 'bonus'); haptic('ok'); toast(`+${fmt(a.r)} KMT`); renderTab(); save();
+});
+$('goBoost').addEventListener('click', () => go('task'));
+$('bReset').addEventListener('click', () => { $('cf').hidden = false; });
+$('cfN').addEventListener('click', () => { $('cf').hidden = true; });
+$('cfY').addEventListener('click', () => { S = blank(); markDay(); $('cf').hidden = true; save(); renderTab(); toast('Прогресс сброшен'); });
+
+const go = (t) => {
+  tab = t; document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t));
+  ['tap', 'mine', 'task', 'me'].forEach(k => { $('tab-' + k).hidden = k !== t; });
+  window.scrollTo(0, 0); haptic('soft'); renderTab();
+};
+document.querySelector('nav').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); });
+
+/* ---------- время ---------- */
+let saveT = 0, slow = 0;
+setInterval(() => {
+  const dt = .1;
+  S.en = Math.min(maxEn(), S.en + regen() * dt);
+  const ph = perHour(); if (ph) add(ph / 36000, 'pasE');
+  if (!document.hidden) S.st.time += dt;
+  const l = lvl(); if (l > lvBefore.v) { lvBefore.v = l; haptic('ok'); toast(`Новый уровень: ${LV[l][0]}! Теперь +${fmt(perTap())} за тап`); if (tab === 'mine') renderMine(); }
+  renderTop();
+  if (++slow % 10 === 0 && (tab === 'mine' || tab === 'task')) renderTab();
+  saveT += dt; if (saveT >= 4) { saveT = 0; save(); }
+}, 100);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+
+const offline = () => {
+  const sec = Math.min((Date.now() - S.ts) / 1000, 3 * 3600);
+  S.en = Math.min(maxEn(), S.en + regen() * sec);
+  const v = perHour() / 3600 * sec;
+  if (sec > 60 && v >= 1) { add(v, 'pasE'); $('offV').textContent = '+' + fmt(v); $('offM').hidden = false; }
+  S.ts = Date.now();
+};
+$('offOk').addEventListener('click', () => { $('offM').hidden = true; haptic('ok'); });
+
+markDay(); offline(); lvBefore.v = lvl(); renderUser(); renderTab();
+window.addEventListener('load', () => {
+  try {
+    const w = tg(); if (!w) return;
+    w.ready(); w.expand(); w.setHeaderColor && w.setHeaderColor('#070a16'); w.setBackgroundColor && w.setBackgroundColor('#070a16');
+    if (w.disableVerticalSwipes) w.disableVerticalSwipes();
+    readTg(); renderUser(); if (tab === 'me') renderMe();
+    if (cloudOk()) w.CloudStorage.getItem(KEY, (err, v) => { if (err || !v) return; const c = load(v); if (c && earned.call(null) < (c.st.tapE + c.st.pasE + c.st.bonus)) { S = c; markDay(); offline(); lvBefore.v = lvl(); renderTab(); } });
+  } catch (e) {}
+});
+}
+</script>
+</body>
+</html>
